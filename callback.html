@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Bank authorization result - View-Only Monitor Accounts</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<h1>Bank authorization result</h1>
+<p>This page does nothing except show what your bank sent back. It makes no network requests and stores nothing.</p>
+<div id="out"></div>
+<script>
+(function(){
+  var q=new URLSearchParams(window.location.search), out=document.getElementById('out');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var code=q.get('code'), err=q.get('error'), desc=q.get('error_description'), state=q.get('state');
+  var h='';
+  if(err){h+='<h2>Not authorized</h2><p><strong>'+esc(err)+'</strong>'+(desc?': '+esc(desc):'')+'</p><p>Close this page and start the connection again.</p>';}
+  else if(code){
+    h+='<h2>Authorization received</h2><p>Copy the <strong>whole address</strong> and send it through the secure form you were given. Do not post it in chat. It is short-lived and meant to be used once, so send it soon.</p>';
+    h+='<pre id="url">'+esc(window.location.href)+'</pre><button id="b1">Copy full address</button>';
+    h+='<p class="small">Code only (if asked):</p><pre id="code">'+esc(code)+'</pre><button id="b2">Copy code only</button>';
+    if(state)h+='<p class="small">state: <code>'+esc(state)+'</code></p>';
+  } else {h+='<p>No authorization data in this address. Start from the link you were given.</p>';}
+  out.innerHTML=h;
+  function wire(b,id){var el=document.getElementById(b);if(!el)return;el.onclick=function(){var t=document.getElementById(id).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){el.textContent='Copied'},function(){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=getSelection();s.removeAllRanges();s.addRange(r);el.textContent='Selected - press copy'})}}
+  wire('b1','url');wire('b2','code');
+})();
+</script></body></html>
